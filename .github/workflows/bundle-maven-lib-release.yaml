@@ -1,0 +1,10 @@
+name: Bundle Maven Lib Release
+
+on: [workflow_dispatch]
+
+jobs:
+  call-workflow:
+    permissions:
+      contents: write
+      packages: read
+    uses: Forsakringskassan/.github/.github/workflows/bundle-maven-lib-release.yaml@1c8b290ebd7bd260f75ccca9841cf9372221e231 # main

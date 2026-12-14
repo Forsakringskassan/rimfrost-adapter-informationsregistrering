@@ -1,0 +1,12 @@
+name: Bundle Maven Lib CI
+
+on: [workflow_dispatch, workflow_call, push, pull_request]
+
+jobs:
+  call-workflow:
+    permissions:
+      security-events: write
+      actions: read
+      contents: read
+      packages: read
+    uses: Forsakringskassan/.github/.github/workflows/bundle-maven-lib-ci.yaml@1c8b290ebd7bd260f75ccca9841cf9372221e231 # main
