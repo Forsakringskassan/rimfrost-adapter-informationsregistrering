@@ -160,13 +160,15 @@ public class InformationsregistreringAdapter
    private static InformationsregistreringException fromStatus(String beskrivning, WebApplicationException e)
    {
       var status = e.getResponse().getStatus();
-      return switch (status)
+      switch (status)
       {
-         case 404 -> new InformationsregistreringException(ErrorType.NOT_FOUND, "Hittades inte vid " + beskrivning, e);
-         case 400 -> new InformationsregistreringException(ErrorType.BAD_REQUEST,
-               "Felaktig förfrågan vid " + beskrivning, e);
-         default -> new InformationsregistreringException(ErrorType.UNEXPECTED_ERROR,
-               "Oväntat fel vid " + beskrivning + ", status: " + status, e);
-      };
+         case 404:
+            return new InformationsregistreringException(ErrorType.NOT_FOUND, "Hittades inte vid " + beskrivning, e);
+         case 400:
+            return new InformationsregistreringException(ErrorType.BAD_REQUEST, "Felaktig förfrågan vid " + beskrivning, e);
+         default:
+            return new InformationsregistreringException(ErrorType.UNEXPECTED_ERROR,
+                  "Oväntat fel vid " + beskrivning + ", status: " + status, e);
+      }
    }
 }

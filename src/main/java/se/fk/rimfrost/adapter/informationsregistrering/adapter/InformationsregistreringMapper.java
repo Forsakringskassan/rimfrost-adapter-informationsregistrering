@@ -78,15 +78,26 @@ public class InformationsregistreringMapper
    private se.fk.rimfrost.informationsregistrering.jaxrsspec.controllers.generatedsource.model.NyInkomst toApiNyInkomst(
          NyInkomst nyInkomst)
    {
-      se.fk.rimfrost.informationsregistrering.jaxrsspec.controllers.generatedsource.model.NyInkomst apiNyInkomst = switch (nyInkomst)
+      se.fk.rimfrost.informationsregistrering.jaxrsspec.controllers.generatedsource.model.NyInkomst apiNyInkomst;
+      if (nyInkomst instanceof NyInkomstAvTjanst)
       {
-         case NyInkomstAvTjanst ignored -> new se.fk.rimfrost.informationsregistrering.jaxrsspec.controllers.generatedsource.model.NyInkomstAvTjanst()
+         apiNyInkomst = new se.fk.rimfrost.informationsregistrering.jaxrsspec.controllers.generatedsource.model.NyInkomstAvTjanst()
                .typ(se.fk.rimfrost.informationsregistrering.jaxrsspec.controllers.generatedsource.model.NyInkomst.TypEnum.TJANST);
-         case NyInkomstAvKapital ignored -> new se.fk.rimfrost.informationsregistrering.jaxrsspec.controllers.generatedsource.model.NyInkomstAvKapital()
+      }
+      else if (nyInkomst instanceof NyInkomstAvKapital)
+      {
+         apiNyInkomst = new se.fk.rimfrost.informationsregistrering.jaxrsspec.controllers.generatedsource.model.NyInkomstAvKapital()
                .typ(se.fk.rimfrost.informationsregistrering.jaxrsspec.controllers.generatedsource.model.NyInkomst.TypEnum.KAPITAL);
-         case NyInkomstAvNaringsverksamhet ignored -> new se.fk.rimfrost.informationsregistrering.jaxrsspec.controllers.generatedsource.model.NyInkomstAvNaringsverksamhet()
+      }
+      else if (nyInkomst instanceof NyInkomstAvNaringsverksamhet)
+      {
+         apiNyInkomst = new se.fk.rimfrost.informationsregistrering.jaxrsspec.controllers.generatedsource.model.NyInkomstAvNaringsverksamhet()
                .typ(se.fk.rimfrost.informationsregistrering.jaxrsspec.controllers.generatedsource.model.NyInkomst.TypEnum.NARINGSVERKSAMHET);
-      };
+      }
+      else
+      {
+         throw new IllegalArgumentException("Inkomst av typ " + nyInkomst.getClass().getSimpleName() + " stöds inte");
+      }
       apiNyInkomst.setBelopp(nyInkomst.belopp());
       apiNyInkomst.setDatum(nyInkomst.datum());
       apiNyInkomst.setFrom(nyInkomst.from());
