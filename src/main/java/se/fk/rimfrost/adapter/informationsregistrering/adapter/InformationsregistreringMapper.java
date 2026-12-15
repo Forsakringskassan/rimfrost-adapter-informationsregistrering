@@ -78,7 +78,21 @@ public class InformationsregistreringMapper
    private se.fk.rimfrost.informationsregistrering.jaxrsspec.controllers.generatedsource.model.NyInkomst toApiNyInkomst(
          NyInkomst nyInkomst)
    {
-      se.fk.rimfrost.informationsregistrering.jaxrsspec.controllers.generatedsource.model.NyInkomst apiNyInkomst=switch(nyInkomst){case NyInkomstAvTjanst ignored->new se.fk.rimfrost.informationsregistrering.jaxrsspec.controllers.generatedsource.model.NyInkomstAvTjanst().typ(se.fk.rimfrost.informationsregistrering.jaxrsspec.controllers.generatedsource.model.NyInkomst.TypEnum.TJANST);case NyInkomstAvKapital ignored->new se.fk.rimfrost.informationsregistrering.jaxrsspec.controllers.generatedsource.model.NyInkomstAvKapital().typ(se.fk.rimfrost.informationsregistrering.jaxrsspec.controllers.generatedsource.model.NyInkomst.TypEnum.KAPITAL);case NyInkomstAvNaringsverksamhet ignored->new se.fk.rimfrost.informationsregistrering.jaxrsspec.controllers.generatedsource.model.NyInkomstAvNaringsverksamhet().typ(se.fk.rimfrost.informationsregistrering.jaxrsspec.controllers.generatedsource.model.NyInkomst.TypEnum.NARINGSVERKSAMHET);};apiNyInkomst.setBelopp(nyInkomst.belopp());apiNyInkomst.setDatum(nyInkomst.datum());apiNyInkomst.setFrom(nyInkomst.from());apiNyInkomst.setTom(nyInkomst.tom());apiNyInkomst.setBeskrivning(nyInkomst.beskrivning());return apiNyInkomst;
+      se.fk.rimfrost.informationsregistrering.jaxrsspec.controllers.generatedsource.model.NyInkomst apiNyInkomst = switch (nyInkomst)
+      {
+         case NyInkomstAvTjanst ignored -> new se.fk.rimfrost.informationsregistrering.jaxrsspec.controllers.generatedsource.model.NyInkomstAvTjanst()
+               .typ(se.fk.rimfrost.informationsregistrering.jaxrsspec.controllers.generatedsource.model.NyInkomst.TypEnum.TJANST);
+         case NyInkomstAvKapital ignored -> new se.fk.rimfrost.informationsregistrering.jaxrsspec.controllers.generatedsource.model.NyInkomstAvKapital()
+               .typ(se.fk.rimfrost.informationsregistrering.jaxrsspec.controllers.generatedsource.model.NyInkomst.TypEnum.KAPITAL);
+         case NyInkomstAvNaringsverksamhet ignored -> new se.fk.rimfrost.informationsregistrering.jaxrsspec.controllers.generatedsource.model.NyInkomstAvNaringsverksamhet()
+               .typ(se.fk.rimfrost.informationsregistrering.jaxrsspec.controllers.generatedsource.model.NyInkomst.TypEnum.NARINGSVERKSAMHET);
+      };
+      apiNyInkomst.setBelopp(nyInkomst.belopp());
+      apiNyInkomst.setDatum(nyInkomst.datum());
+      apiNyInkomst.setFrom(nyInkomst.from());
+      apiNyInkomst.setTom(nyInkomst.tom());
+      apiNyInkomst.setBeskrivning(nyInkomst.beskrivning());
+      return apiNyInkomst;
    }
 
    private se.fk.rimfrost.informationsregistrering.jaxrsspec.controllers.generatedsource.model.InkomstPatch toApiInkomstPatch(

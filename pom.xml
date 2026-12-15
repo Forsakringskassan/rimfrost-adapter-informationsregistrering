@@ -60,7 +60,7 @@
     <dependency>
       <groupId>se.fk.rimfrost.informationsregistrering</groupId>
       <artifactId>rimfrost-service-informationsregistrering-openapi-jaxrs-spec</artifactId>
-      <version>0.0.2-SNAPSHOT</version>
+      <version>0.0.1</version>
     </dependency>
     <dependency>
       <groupId>org.immutables</groupId>

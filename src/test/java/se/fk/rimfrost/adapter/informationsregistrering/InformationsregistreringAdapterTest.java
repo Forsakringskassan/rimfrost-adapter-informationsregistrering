@@ -3,12 +3,12 @@ package se.fk.rimfrost.adapter.informationsregistrering;
 import com.github.tomakehurst.wiremock.WireMockServer;
 import com.github.tomakehurst.wiremock.http.Fault;
 import com.github.tomakehurst.wiremock.matching.UrlPattern;
-import io.quarkus.test.component.QuarkusComponentTest;
+import io.quarkus.test.component.QuarkusComponentTestExtension;
 import jakarta.inject.Inject;
 import org.junit.jupiter.api.AfterAll;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import se.fk.rimfrost.adapter.informationsregistrering.adapter.InformationsregistreringAdapter;
 import se.fk.rimfrost.adapter.informationsregistrering.adapter.InformationsregistreringMapper;
 import se.fk.rimfrost.adapter.informationsregistrering.dto.ImmutableInkomstAvKapital;
@@ -20,11 +20,8 @@ import se.fk.rimfrost.adapter.informationsregistrering.dto.ImmutablePeriodiserin
 import se.fk.rimfrost.adapter.informationsregistrering.exception.InformationsregistreringException;
 import se.fk.rimfrost.adapter.informationsregistrering.exception.InformationsregistreringException.ErrorType;
 import java.time.LocalDate;
-import java.util.UUID;
 
 import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
-import static com.github.tomakehurst.wiremock.client.WireMock.anyUrl;
-import static com.github.tomakehurst.wiremock.client.WireMock.any;
 import static com.github.tomakehurst.wiremock.client.WireMock.equalToJson;
 import static com.github.tomakehurst.wiremock.client.WireMock.get;
 import static com.github.tomakehurst.wiremock.client.WireMock.patch;
@@ -35,7 +32,6 @@ import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
 import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.options;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static se.fk.rimfrost.adapter.informationsregistrering.TestData.HANDELSE_JSON;
 import static se.fk.rimfrost.adapter.informationsregistrering.TestData.INDIVID_ID;
 import static se.fk.rimfrost.adapter.informationsregistrering.TestData.INDIVID_JSON;
@@ -45,7 +41,6 @@ import static se.fk.rimfrost.adapter.informationsregistrering.TestData.INKOMST_T
 import static se.fk.rimfrost.adapter.informationsregistrering.TestData.PERIODISERING_ID;
 import static se.fk.rimfrost.adapter.informationsregistrering.TestData.PERIODISERING_JSON;
 
-@QuarkusComponentTest(value = InformationsregistreringMapper.class)
 public class InformationsregistreringAdapterTest
 {
    private static final String INDIVID_PATH = "/individ/" + INDIVID_ID;
@@ -54,17 +49,21 @@ public class InformationsregistreringAdapterTest
 
    private static final String PERIODISERING_PATH = INKOMST_PATH + "/" + INKOMST_TJANST_ID + "/periodisering";
 
-   private static WireMockServer server;
+   private static final WireMockServer server = new WireMockServer(options().dynamicPort());
+
+   static
+   {
+      server.start();
+   }
+
+   @RegisterExtension
+   static final QuarkusComponentTestExtension extension = QuarkusComponentTestExtension.builder()
+         .addComponentClasses(InformationsregistreringMapper.class)
+         .configProperty("informationsregistrering.api.base-url", server.baseUrl())
+         .build();
 
    @Inject
    InformationsregistreringAdapter adapter;
-
-   @BeforeAll
-   public static void setup()
-   {
-      server = new WireMockServer(options().dynamicPort());
-      server.start();
-   }
 
    @AfterAll
    public static void teardown()
@@ -90,7 +89,7 @@ public class InformationsregistreringAdapterTest
    {
       stubJson(get(urlPathEqualTo(INDIVID_PATH)), 200, INDIVID_JSON);
 
-      var individ = adapter.readIndivid(server.baseUrl(), INDIVID_ID);
+      var individ = adapter.readIndivid(INDIVID_ID);
 
       assertEquals(TestData.createIndivid(), individ);
    }
@@ -101,7 +100,7 @@ public class InformationsregistreringAdapterTest
       var jsonWithUnknownProperty = INDIVID_JSON.replaceFirst("\\{", "{ \"okantFalt\": \"x\",");
       stubJson(get(urlPathEqualTo(INDIVID_PATH)), 200, jsonWithUnknownProperty);
 
-      var individ = adapter.readIndivid(server.baseUrl(), INDIVID_ID);
+      var individ = adapter.readIndivid(INDIVID_ID);
 
       assertEquals(TestData.createIndivid(), individ);
    }
@@ -110,21 +109,21 @@ public class InformationsregistreringAdapterTest
    public void should_throw_with_error_type_bad_request_on_status_400_during_read_individ()
    {
       server.stubFor(get(urlPathEqualTo(INDIVID_PATH)).willReturn(aResponse().withStatus(400)));
-      assertErrorType(ErrorType.BAD_REQUEST, () -> adapter.readIndivid(server.baseUrl(), INDIVID_ID));
+      assertErrorType(ErrorType.BAD_REQUEST, () -> adapter.readIndivid(INDIVID_ID));
    }
 
    @Test
    public void should_throw_with_error_type_not_found_on_status_404_during_read_individ()
    {
       server.stubFor(get(urlPathEqualTo(INDIVID_PATH)).willReturn(aResponse().withStatus(404)));
-      assertErrorType(ErrorType.NOT_FOUND, () -> adapter.readIndivid(server.baseUrl(), INDIVID_ID));
+      assertErrorType(ErrorType.NOT_FOUND, () -> adapter.readIndivid(INDIVID_ID));
    }
 
    @Test
    public void should_throw_with_error_type_unexpected_error_on_status_500_during_read_individ()
    {
       server.stubFor(get(urlPathEqualTo(INDIVID_PATH)).willReturn(aResponse().withStatus(500)));
-      assertErrorType(ErrorType.UNEXPECTED_ERROR, () -> adapter.readIndivid(server.baseUrl(), INDIVID_ID));
+      assertErrorType(ErrorType.UNEXPECTED_ERROR, () -> adapter.readIndivid(INDIVID_ID));
    }
 
    @Test
@@ -132,14 +131,14 @@ public class InformationsregistreringAdapterTest
    {
       server.stubFor(get(urlPathEqualTo(INDIVID_PATH))
             .willReturn(aResponse().withFault(Fault.CONNECTION_RESET_BY_PEER)));
-      assertErrorType(ErrorType.SERVICE_UNAVAILABLE, () -> adapter.readIndivid(server.baseUrl(), INDIVID_ID));
+      assertErrorType(ErrorType.SERVICE_UNAVAILABLE, () -> adapter.readIndivid(INDIVID_ID));
    }
 
    @Test
    public void should_throw_with_error_type_unexpected_error_on_status_200_and_null_response_during_read_individ()
    {
       server.stubFor(get(urlPathEqualTo(INDIVID_PATH)).willReturn(aResponse().withStatus(200).withBody((String) null)));
-      assertErrorType(ErrorType.UNEXPECTED_ERROR, () -> adapter.readIndivid(server.baseUrl(), INDIVID_ID));
+      assertErrorType(ErrorType.UNEXPECTED_ERROR, () -> adapter.readIndivid(INDIVID_ID));
    }
 
    // ---------------------
@@ -160,7 +159,7 @@ public class InformationsregistreringAdapterTest
             .beskrivning("Lön")
             .build();
 
-      var inkomst = adapter.createInkomst(server.baseUrl(), INDIVID_ID, nyInkomst, TestData.createHandelse());
+      var inkomst = adapter.createInkomst(INDIVID_ID, nyInkomst, TestData.createHandelse());
 
       assertEquals(TestData.createInkomstAvTjanst(), inkomst);
       server.verify(postRequestedFor(urlPathEqualTo(INKOMST_PATH)).withRequestBody(equalToJson("""
@@ -196,7 +195,7 @@ public class InformationsregistreringAdapterTest
             .from(LocalDate.parse("2026-03-15"))
             .build();
 
-      var inkomst = adapter.createInkomst(server.baseUrl(), INDIVID_ID, nyInkomst, TestData.createHandelse());
+      var inkomst = adapter.createInkomst(INDIVID_ID, nyInkomst, TestData.createHandelse());
 
       assertEquals(ImmutableInkomstAvKapital.builder()
             .id(INKOMST_KAPITAL_ID)
@@ -216,7 +215,7 @@ public class InformationsregistreringAdapterTest
       stubJson(patch(urlPathEqualTo(path)), 200, INKOMST_AV_TJANST_JSON);
       var inkomstPatch = ImmutableInkomstPatch.builder().belopp(420000.0).build();
 
-      var inkomst = adapter.updateInkomst(server.baseUrl(), INDIVID_ID, INKOMST_TJANST_ID, inkomstPatch,
+      var inkomst = adapter.updateInkomst(INDIVID_ID, INKOMST_TJANST_ID, inkomstPatch,
             TestData.createHandelse());
 
       assertEquals(TestData.createInkomstAvTjanst(), inkomst);
@@ -231,7 +230,7 @@ public class InformationsregistreringAdapterTest
    public void should_throw_with_error_type_not_found_on_status_404_during_update_inkomst()
    {
       server.stubFor(patch(urlPathEqualTo(INKOMST_PATH + "/" + INKOMST_TJANST_ID)).willReturn(aResponse().withStatus(404)));
-      assertErrorType(ErrorType.NOT_FOUND, () -> adapter.updateInkomst(server.baseUrl(), INDIVID_ID, INKOMST_TJANST_ID,
+      assertErrorType(ErrorType.NOT_FOUND, () -> adapter.updateInkomst(INDIVID_ID, INKOMST_TJANST_ID,
             ImmutableInkomstPatch.builder().build(), TestData.createHandelse()));
    }
 
@@ -249,7 +248,7 @@ public class InformationsregistreringAdapterTest
             .summaForPeriod(35000.0)
             .build();
 
-      var periodisering = adapter.createPeriodisering(server.baseUrl(), INDIVID_ID, INKOMST_TJANST_ID, nyPeriodisering,
+      var periodisering = adapter.createPeriodisering(INDIVID_ID, INKOMST_TJANST_ID, nyPeriodisering,
             TestData.createHandelse());
 
       assertEquals(TestData.createPeriodisering(), periodisering);
@@ -269,7 +268,7 @@ public class InformationsregistreringAdapterTest
             .tom(LocalDate.parse("2026-01-31"))
             .summaForPeriod(35000.0)
             .build();
-      assertErrorType(ErrorType.BAD_REQUEST, () -> adapter.createPeriodisering(server.baseUrl(), INDIVID_ID,
+      assertErrorType(ErrorType.BAD_REQUEST, () -> adapter.createPeriodisering(INDIVID_ID,
             INKOMST_TJANST_ID, nyPeriodisering, TestData.createHandelse()));
    }
 
@@ -280,7 +279,7 @@ public class InformationsregistreringAdapterTest
       stubJson(patch(urlPathEqualTo(path)), 200, PERIODISERING_JSON);
       var periodiseringPatch = ImmutablePeriodiseringPatch.builder().summaForPeriod(35000.0).build();
 
-      var periodisering = adapter.updatePeriodisering(server.baseUrl(), INDIVID_ID, INKOMST_TJANST_ID, PERIODISERING_ID,
+      var periodisering = adapter.updatePeriodisering(INDIVID_ID, INKOMST_TJANST_ID, PERIODISERING_ID,
             periodiseringPatch, TestData.createHandelse());
 
       assertEquals(TestData.createPeriodisering(), periodisering);
@@ -289,41 +288,6 @@ public class InformationsregistreringAdapterTest
               "periodisering": { "summaForPeriod": 35000.0 },
               "informationsutbyteshandelse": %s
             }""".formatted(HANDELSE_JSON))));
-   }
-
-   // ---------------------
-   // Bas-url
-   // ---------------------
-
-   @Test
-   public void should_throw_error_type_unexpected_error_on_null_base_url()
-   {
-      var exception = assertErrorType(ErrorType.UNEXPECTED_ERROR, () -> adapter.readIndivid(null, UUID.randomUUID()));
-      assertTrue(exception.getMessage().matches("(?i).*null bas url stöds inte.*"));
-   }
-
-   @Test
-   public void should_throw_error_type_unexpected_error_on_non_absolute_url()
-   {
-      var exception = assertErrorType(ErrorType.UNEXPECTED_ERROR,
-            () -> adapter.readIndivid("localhost:80", UUID.randomUUID()));
-      assertTrue(exception.getMessage().matches("(?i).*bas url måste vara en absolut http\\(s\\)-url.*"));
-   }
-
-   @Test
-   public void should_throw_error_type_unexpected_error_on_malformed_url_syntax()
-   {
-      var exception = assertErrorType(ErrorType.UNEXPECTED_ERROR,
-            () -> adapter.readIndivid("http:\\\\localhost:80", UUID.randomUUID()));
-      assertTrue(exception.getMessage().matches("(?i).*oväntat fel vid skapande av informationsregistreringsklient.*"));
-   }
-
-   @Test
-   public void should_not_call_service_when_base_url_is_invalid()
-   {
-      server.stubFor(any(anyUrl()).willReturn(aResponse().withStatus(200)));
-      assertErrorType(ErrorType.UNEXPECTED_ERROR, () -> adapter.readIndivid(null, INDIVID_ID));
-      assertEquals(0, server.getAllServeEvents().size());
    }
 
    private static void stubJson(com.github.tomakehurst.wiremock.client.MappingBuilder request, int status, String body)

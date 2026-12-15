@@ -8,7 +8,7 @@ och från de genererade OpenAPI-modellerna. Anropande kod behöver inte bero på
 
 ## Operationer
 
-`InformationsregistreringAdapter` tar emot bas-url:en per anrop.
+`InformationsregistreringAdapter` läser bas-url:en från konfigurationen `informationsregistrering.api.base-url`.
 
 | Metod                 | Anrop                                                                       |
 |-----------------------|-----------------------------------------------------------------------------|
@@ -33,4 +33,4 @@ Fel kastas som `InformationsregistreringException` med `ErrorType`:
 - `NOT_FOUND`: status 404
 - `BAD_REQUEST`: status 400
 - `SERVICE_UNAVAILABLE`: tjänsten gick inte att nå
-- `UNEXPECTED_ERROR`: övriga statuskoder, tomt svar eller ogiltig bas-url
+- `UNEXPECTED_ERROR`: övriga statuskoder eller tomt svar
