@@ -2,17 +2,19 @@ package se.fk.rimfrost.adapter.informationsregistrering;
 
 import org.junit.jupiter.api.Test;
 import se.fk.rimfrost.adapter.informationsregistrering.adapter.InformationsregistreringMapper;
-import se.fk.rimfrost.adapter.informationsregistrering.dto.ImmutableInkomstPatch;
-import se.fk.rimfrost.adapter.informationsregistrering.dto.ImmutableNyInkomstAvKapital;
-import se.fk.rimfrost.adapter.informationsregistrering.dto.ImmutableNyInkomstAvNaringsverksamhet;
-import se.fk.rimfrost.adapter.informationsregistrering.dto.ImmutableNyInkomstAvTjanst;
-import se.fk.rimfrost.adapter.informationsregistrering.dto.ImmutablePeriodiseringPatch;
-import se.fk.rimfrost.adapter.informationsregistrering.dto.NyInkomst;
+import se.fk.rimfrost.adapter.informationsregistrering.model.ImmutableInkomstPatch;
+import se.fk.rimfrost.adapter.informationsregistrering.model.ImmutableNyInkomstAvKapital;
+import se.fk.rimfrost.adapter.informationsregistrering.model.ImmutableNyInkomstAvNaringsverksamhet;
+import se.fk.rimfrost.adapter.informationsregistrering.model.ImmutableNyInkomstAvTjanst;
+import se.fk.rimfrost.adapter.informationsregistrering.model.ImmutablePeriodiseringPatch;
+import se.fk.rimfrost.adapter.informationsregistrering.model.NyInkomst;
 import se.fk.rimfrost.informationsregistrering.jaxrsspec.controllers.generatedsource.model.Inkomst;
+import se.fk.rimfrost.informationsregistrering.jaxrsspec.controllers.generatedsource.model.InkomstAvTjanst;
 import se.fk.rimfrost.informationsregistrering.jaxrsspec.controllers.generatedsource.model.NyInkomstAvKapital;
 import se.fk.rimfrost.informationsregistrering.jaxrsspec.controllers.generatedsource.model.NyInkomstAvNaringsverksamhet;
 import se.fk.rimfrost.informationsregistrering.jaxrsspec.controllers.generatedsource.model.NyInkomstAvTjanst;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -122,6 +124,19 @@ public class InformationsregistreringMapperTest
             LocalDate.parse("2026-01-01"), LocalDate.parse("2026-01-01"));
 
       assertThrows(IllegalArgumentException.class, () -> mapper.toInkomst(apiInkomst));
+   }
+
+   @Test
+   public void should_map_missing_periodiseringar_to_empty_list()
+   {
+      var apiInkomst = new InkomstAvTjanst(null, Inkomst.TypEnum.TJANST, UUID.randomUUID(), 1, 100.0,
+            LocalDate.parse("2026-01-25"), LocalDate.parse("2026-01-01"));
+      assertNull(apiInkomst.getPeriodiseringar());
+
+      var inkomst = assertInstanceOf(se.fk.rimfrost.adapter.informationsregistrering.model.InkomstAvTjanst.class,
+            mapper.toInkomst(apiInkomst));
+
+      assertEquals(List.of(), inkomst.periodiseringar());
    }
 
    private se.fk.rimfrost.informationsregistrering.jaxrsspec.controllers.generatedsource.model.NyInkomst toApiNyInkomst(

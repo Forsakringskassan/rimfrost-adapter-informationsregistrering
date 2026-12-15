@@ -1,4 +1,4 @@
-package se.fk.rimfrost.adapter.informationsregistrering.dto;
+package se.fk.rimfrost.adapter.informationsregistrering.model;
 
 import org.immutables.value.Value;
 import java.time.OffsetDateTime;

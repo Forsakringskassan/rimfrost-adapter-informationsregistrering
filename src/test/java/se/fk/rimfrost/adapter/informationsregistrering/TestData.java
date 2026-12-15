@@ -1,16 +1,16 @@
 package se.fk.rimfrost.adapter.informationsregistrering;
 
-import se.fk.rimfrost.adapter.informationsregistrering.dto.ImmutableFysiskPerson;
-import se.fk.rimfrost.adapter.informationsregistrering.dto.ImmutableIndivid;
-import se.fk.rimfrost.adapter.informationsregistrering.dto.ImmutableInformationsutbyteshandelse;
-import se.fk.rimfrost.adapter.informationsregistrering.dto.ImmutableInkomstAvKapital;
-import se.fk.rimfrost.adapter.informationsregistrering.dto.ImmutableInkomstAvNaringsverksamhet;
-import se.fk.rimfrost.adapter.informationsregistrering.dto.ImmutableInkomstAvTjanst;
-import se.fk.rimfrost.adapter.informationsregistrering.dto.ImmutablePeriodisering;
-import se.fk.rimfrost.adapter.informationsregistrering.dto.Individ;
-import se.fk.rimfrost.adapter.informationsregistrering.dto.Informationsutbyteshandelse;
-import se.fk.rimfrost.adapter.informationsregistrering.dto.InkomstAvTjanst;
-import se.fk.rimfrost.adapter.informationsregistrering.dto.Periodisering;
+import se.fk.rimfrost.adapter.informationsregistrering.model.ImmutableFysiskPerson;
+import se.fk.rimfrost.adapter.informationsregistrering.model.ImmutableIndivid;
+import se.fk.rimfrost.adapter.informationsregistrering.model.ImmutableInformationsutbyteshandelse;
+import se.fk.rimfrost.adapter.informationsregistrering.model.ImmutableInkomstAvKapital;
+import se.fk.rimfrost.adapter.informationsregistrering.model.ImmutableInkomstAvNaringsverksamhet;
+import se.fk.rimfrost.adapter.informationsregistrering.model.ImmutableInkomstAvTjanst;
+import se.fk.rimfrost.adapter.informationsregistrering.model.ImmutablePeriodisering;
+import se.fk.rimfrost.adapter.informationsregistrering.model.Individ;
+import se.fk.rimfrost.adapter.informationsregistrering.model.Informationsutbyteshandelse;
+import se.fk.rimfrost.adapter.informationsregistrering.model.InkomstAvTjanst;
+import se.fk.rimfrost.adapter.informationsregistrering.model.Periodisering;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.List;

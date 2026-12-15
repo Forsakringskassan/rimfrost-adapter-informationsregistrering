@@ -3,7 +3,7 @@
 Adapter för integration med service Informationsregistrering, enligt
 `rimfrost-service-informationsregistrering-openapi`.
 
-Adaptern har egna DTO:er i `se.fk.rimfrost.adapter.informationsregistrering.dto` och mappar dem till
+Adaptern har egna DTO:er i `se.fk.rimfrost.adapter.informationsregistrering.model` och mappar dem till
 och från de genererade OpenAPI-modellerna. Anropande kod behöver inte bero på OpenAPI-modellerna.
 
 ## Operationer

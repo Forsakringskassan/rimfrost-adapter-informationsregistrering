@@ -11,12 +11,14 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import se.fk.rimfrost.adapter.informationsregistrering.adapter.InformationsregistreringAdapter;
 import se.fk.rimfrost.adapter.informationsregistrering.adapter.InformationsregistreringMapper;
-import se.fk.rimfrost.adapter.informationsregistrering.dto.ImmutableInkomstAvKapital;
-import se.fk.rimfrost.adapter.informationsregistrering.dto.ImmutableInkomstPatch;
-import se.fk.rimfrost.adapter.informationsregistrering.dto.ImmutableNyInkomstAvKapital;
-import se.fk.rimfrost.adapter.informationsregistrering.dto.ImmutableNyInkomstAvTjanst;
-import se.fk.rimfrost.adapter.informationsregistrering.dto.ImmutableNyPeriodisering;
-import se.fk.rimfrost.adapter.informationsregistrering.dto.ImmutablePeriodiseringPatch;
+import se.fk.rimfrost.adapter.informationsregistrering.model.ImmutableInkomstAvKapital;
+import se.fk.rimfrost.adapter.informationsregistrering.model.ImmutableInkomstAvNaringsverksamhet;
+import se.fk.rimfrost.adapter.informationsregistrering.model.ImmutableInkomstPatch;
+import se.fk.rimfrost.adapter.informationsregistrering.model.ImmutableNyInkomstAvKapital;
+import se.fk.rimfrost.adapter.informationsregistrering.model.ImmutableNyInkomstAvNaringsverksamhet;
+import se.fk.rimfrost.adapter.informationsregistrering.model.ImmutableNyInkomstAvTjanst;
+import se.fk.rimfrost.adapter.informationsregistrering.model.ImmutableNyPeriodisering;
+import se.fk.rimfrost.adapter.informationsregistrering.model.ImmutablePeriodiseringPatch;
 import se.fk.rimfrost.adapter.informationsregistrering.exception.InformationsregistreringException;
 import se.fk.rimfrost.adapter.informationsregistrering.exception.InformationsregistreringException.ErrorType;
 import java.time.LocalDate;
@@ -37,6 +39,7 @@ import static se.fk.rimfrost.adapter.informationsregistrering.TestData.INDIVID_I
 import static se.fk.rimfrost.adapter.informationsregistrering.TestData.INDIVID_JSON;
 import static se.fk.rimfrost.adapter.informationsregistrering.TestData.INKOMST_AV_TJANST_JSON;
 import static se.fk.rimfrost.adapter.informationsregistrering.TestData.INKOMST_KAPITAL_ID;
+import static se.fk.rimfrost.adapter.informationsregistrering.TestData.INKOMST_NARINGSVERKSAMHET_ID;
 import static se.fk.rimfrost.adapter.informationsregistrering.TestData.INKOMST_TJANST_ID;
 import static se.fk.rimfrost.adapter.informationsregistrering.TestData.PERIODISERING_ID;
 import static se.fk.rimfrost.adapter.informationsregistrering.TestData.PERIODISERING_JSON;
@@ -206,6 +209,42 @@ public class InformationsregistreringAdapterTest
             .build(), inkomst);
       server.verify(postRequestedFor(urlPathEqualTo(INKOMST_PATH))
             .withRequestBody(equalToJson("{\"inkomst\": {\"typ\": \"KAPITAL\"}}", true, true)));
+   }
+
+   @Test
+   public void should_create_inkomst_av_naringsverksamhet_and_send_typ_once() throws InformationsregistreringException
+   {
+      stubJson(post(urlPathEqualTo(INKOMST_PATH)), 201, """
+            {
+              "typ": "NARINGSVERKSAMHET",
+              "id": "22222222-2222-4222-8222-222222222223",
+              "version": 1,
+              "belopp": 80000.0,
+              "datum": "2026-06-30",
+              "from": "2026-01-01",
+              "beskrivning": "Enskild firma"
+            }""");
+      var nyInkomst = ImmutableNyInkomstAvNaringsverksamhet.builder()
+            .belopp(80000.0)
+            .datum(LocalDate.parse("2026-06-30"))
+            .from(LocalDate.parse("2026-01-01"))
+            .beskrivning("Enskild firma")
+            .build();
+
+      var inkomst = adapter.createInkomst(INDIVID_ID, nyInkomst, TestData.createHandelse());
+
+      assertEquals(ImmutableInkomstAvNaringsverksamhet.builder()
+            .id(INKOMST_NARINGSVERKSAMHET_ID)
+            .version(1)
+            .belopp(80000.0)
+            .datum(LocalDate.parse("2026-06-30"))
+            .from(LocalDate.parse("2026-01-01"))
+            .beskrivning("Enskild firma")
+            .build(), inkomst);
+      server.verify(postRequestedFor(urlPathEqualTo(INKOMST_PATH))
+            .withRequestBody(equalToJson("{\"inkomst\": {\"typ\": \"NARINGSVERKSAMHET\"}}", true, true)));
+      var rawBody = server.getAllServeEvents().getFirst().getRequest().getBodyAsString();
+      assertEquals(1, rawBody.split("\"typ\"", -1).length - 1, "typ ska skickas exakt en gång: " + rawBody);
    }
 
    @Test
